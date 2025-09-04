@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Crezia - AI-powered text-to-image generator. Create stunning images from text descriptions using advanced AI technology." />
+    <meta name="keywords" content="AI, image generation, text to image, artificial intelligence, creative tools" />
+    <meta name="author" content="Akash S" />
+    <meta property="og:title" content="Crezia • AI Text → Image Generator" />
+    <meta property="og:description" content="Transform your ideas into stunning images with AI-powered text-to-image generation." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/crezia.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <title>Crezia • AI Text → Image</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'brand-cyan': '#0891b2',
+              'brand-dark': '#0f172a',
+              'brand-light': '#f8fafc',
+            },
+            transitionTimingFunction: {
+              'out-back': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+            },
+            animation: {
+              'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'background-pulse': 'background-pulse 8s ease-in-out infinite',
+              'slide-in': 'slide-in 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+              'icon-bob': 'icon-bob 3s ease-in-out infinite',
+            },
+            keyframes: {
+              'background-pulse': {
+                '0%, 100%': { 'background-color': 'rgba(15, 23, 42, 1)' },
+                '50%': { 'background-color': 'rgba(12, 20, 36, 1)' },
+              },
+              'slide-in': {
+                '0%': { transform: 'translateY(10px)', opacity: '0.5' },
+                '100%': { transform: 'translateY(0)', opacity: '1' },
+              },
+              'icon-bob': {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-8px)' },
+              }
+            }
+          },
+        },
+      }
+    </script>
+    <script type="importmap">
+    {
+      "imports": {
+        "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/",
+        "react/": "https://aistudiocdn.com/react@^19.1.1/",
+        "react": "https://aistudiocdn.com/react@^19.1.1",
+        "@google/genai": "https://aistudiocdn.com/@google/genai@^1.16.0"
+      }
+    }
+    </script>
+    <link rel="stylesheet" href="/index.css">
+  </head>
+  <body class="bg-brand-dark">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
