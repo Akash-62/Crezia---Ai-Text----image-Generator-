@@ -1,6 +1,6 @@
 import type { PromptSophistication } from './types';
 
-export const IMAGE_MODEL = 'runwayml/stable-diffusion-v1-5';
+export const IMAGE_MODEL = 'gemini-pro';
 
 export const PROMPT_SOPHISTICATION_LEVELS: { label: string; value: PromptSophistication }[] = [
   { label: 'Beginner', value: 'Beginner' },
@@ -25,14 +25,14 @@ export const STYLES = [
 ];
 
 export const VIDEO_LOADING_MESSAGES = [
-  "🎨 Igniting AI creative engines...",
-  "✨ Decoding your artistic vision...",
-  "🧠 Neural networks painting dreams...",
-  "🎭 Crafting digital masterpiece...",
-  "🌟 Enhancing artistic quality...",
-  "🚀 Applying finishing touches...",
-  "🎯 Almost ready! Creating magic...",
-  "🔥 Final render in progress...",
+  "Warming up the creative engine...",
+  "Analyzing your vision...",
+  "Rendering initial frames...",
+  "Adding artistic touches...",
+  "Enhancing quality...",
+  "Upscaling to high definition...",
+  "Applying final touches...",
+  "Almost ready, creating something amazing...",
 ];
 
 export const PROMPT_EXAMPLES = {
