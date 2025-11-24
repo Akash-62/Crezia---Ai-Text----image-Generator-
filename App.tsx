@@ -11,11 +11,11 @@ import { IMAGE_MODEL, VIDEO_LOADING_MESSAGES, ASPECT_RATIOS, STYLES, PROMPT_SOPH
 
 // remove problematic undo import
 function useUndoLocal<T>(initial: T) {
-  const [state, setState] = React.useState<{past:T[];present:T;future:T[]}>({past:[],present:initial,future:[]});
-  const undo = React.useCallback(()=>setState(s=>s.past.length?{past:s.past.slice(0,-1),present:s.past[s.past.length-1],future:[s.present,...s.future]}:s),[]);
-  const redo = React.useCallback(()=>setState(s=>s.future.length?{past:[...s.past,s.present],present:s.future[0],future:s.future.slice(1)}:s),[]);
-  const set = React.useCallback((val:T)=>setState(s=>val===s.present?s:{past:[...s.past,s.present],present:val,future:[]}),[]);
-  return {state:state.present,set,undo,redo,canUndo:state.past.length>0,canRedo:state.future.length>0};
+  const [state, setState] = React.useState<{ past: T[]; present: T; future: T[] }>({ past: [], present: initial, future: [] });
+  const undo = React.useCallback(() => setState(s => s.past.length ? { past: s.past.slice(0, -1), present: s.past[s.past.length - 1], future: [s.present, ...s.future] } : s), []);
+  const redo = React.useCallback(() => setState(s => s.future.length ? { past: [...s.past, s.present], present: s.future[0], future: s.future.slice(1) } : s), []);
+  const set = React.useCallback((val: T) => setState(s => val === s.present ? s : { past: [...s.past, s.present], present: val, future: [] }), []);
+  return { state: state.present, set, undo, redo, canUndo: state.past.length > 0, canRedo: state.future.length > 0 };
 }
 
 const App: React.FC = () => {
@@ -29,7 +29,7 @@ const App: React.FC = () => {
   const [generationHistory, setGenerationHistory] = useState<OutputResult[]>([]);
   const [isEnhancingPrompt, setIsEnhancingPrompt] = useState<boolean>(false);
   const [promptSophistication, setPromptSophistication] = useState<PromptSophistication>(PROMPT_SOPHISTICATION_LEVELS[0].value);
-  
+
   // Image-specific state
   const [aspectRatio, setAspectRatio] = useState<string>('1:1');
   const [style, setStyle] = useState<string>('None');
@@ -57,14 +57,22 @@ const App: React.FC = () => {
   const handleEnhancePrompt = useCallback(async () => {
     if (!prompt) return;
     setIsEnhancingPrompt(true);
+    setError(null);
     try {
-        const enhanced = await enhancePrompt(prompt, 'image', promptSophistication);
+      const enhanced = await enhancePrompt(prompt, 'image', promptSophistication);
+      if (enhanced && enhanced !== prompt) {
         setPrompt(enhanced);
+      } else {
+        setError('Could not enhance prompt. Please try again.');
+      }
+    } catch (e) {
+      console.error('Error enhancing prompt:', e);
+      setError(e instanceof Error ? e.message : 'Failed to enhance prompt. Please check your connection and try again.');
     } finally {
-        setIsEnhancingPrompt(false);
+      setIsEnhancingPrompt(false);
     }
   }, [prompt, promptSophistication, setPrompt]);
-  
+
   const addResultToHistory = (newOutput: OutputResult) => {
     setOutput(newOutput);
     setGenerationHistory(prev => [newOutput, ...prev]);
@@ -92,7 +100,7 @@ const App: React.FC = () => {
   const handleSelectHistoryItem = (selectedOutput: OutputResult) => {
     setOutput(selectedOutput);
   };
-  
+
   const handleClearHistory = () => {
     const isOutputInHistory = generationHistory.some(item => item.url === output?.url);
     setGenerationHistory([]);

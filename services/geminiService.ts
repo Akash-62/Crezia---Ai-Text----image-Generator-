@@ -10,7 +10,7 @@ const ai = new GoogleGenAI({ apiKey: process.env.API_KEY! });
 
 export const enhancePrompt = async (prompt: string, mode: 'image' | 'video' | 'nano' | 'text_to_video', sophistication: PromptSophistication = 'Beginner'): Promise<string> => {
     if (!prompt) return '';
-    
+
     let metaPrompt = '';
     switch (mode) {
         case 'nano':
@@ -40,7 +40,7 @@ export const enhancePrompt = async (prompt: string, mode: 'image' | 'video' | 'n
             }
             break;
         case 'text_to_video':
-             switch (sophistication) {
+            switch (sophistication) {
                 case 'Advanced':
                     metaPrompt = `You are a creative assistant specializing in writing cinematic prompts for a video generation AI. 
                     Rewrite the user's idea into a shot description, incorporating specific camera movements (e.g., dolly zoom, crane shot, tracking shot), lens types (e.g., wide-angle, macro, 50mm prime lens), and lighting styles (e.g., chiaroscuro, golden hour, neon noir). 
@@ -56,14 +56,14 @@ export const enhancePrompt = async (prompt: string, mode: 'image' | 'video' | 'n
                     break;
                 case 'Beginner':
                 default:
-                     metaPrompt = `You are a creative assistant specializing in writing prompts for generative AI.
+                    metaPrompt = `You are a creative assistant specializing in writing prompts for generative AI.
                     Rewrite and enrich the following user's idea into a detailed, vivid, and imaginative prompt.
                     Focus on sensory details, atmosphere, composition, and style.
                     The final output should be suitable for an advanced AI video generator.
                     Return ONLY the enhanced prompt, without any introduction or explanation.
                     User's idea: "${prompt}"`;
                     break;
-             }
+            }
             break;
         case 'video':
         case 'image':
@@ -79,17 +79,34 @@ export const enhancePrompt = async (prompt: string, mode: 'image' | 'video' | 'n
     }
 
     try {
-        const response = await ai.models.generateContent({
+        // Add timeout for mobile devices (30 seconds)
+        const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Request timed out. Please try again.')), 30000)
+        );
+
+        const apiPromise = ai.models.generateContent({
             model: 'gemini-2.5-flash',
             contents: metaPrompt,
         });
 
+        const response = await Promise.race([apiPromise, timeoutPromise]) as any;
+
+        if (!response || !response.text) {
+            throw new Error('Invalid response from AI service');
+        }
+
         const enhancedPrompt = response.text.trim();
+
+        if (!enhancedPrompt) {
+            throw new Error('AI returned empty response');
+        }
+
         return enhancedPrompt.replace(/^"(.*)"$/, '$1');
 
     } catch (error) {
         console.error("Error enhancing prompt:", error);
-        return prompt;
+        // Throw the error so it can be handled by the UI
+        throw error instanceof Error ? error : new Error('Failed to enhance prompt');
     }
 };
 
@@ -120,7 +137,7 @@ export const generateImage = async (prompt: string, negativePrompt: string, aspe
             prompt: finalPrompt,
             config,
         });
-        
+
         if (response.generatedImages && response.generatedImages.length > 0) {
             const base64ImageBytes: string = response.generatedImages[0].image.imageBytes;
             return `data:image/jpeg;base64,${base64ImageBytes}`;
@@ -205,7 +222,7 @@ const pollForVideoResult = async (initialOperation: any, onProgress: (message: s
 export const generateVideo = async (prompt: string, image: InputImage, cinematicMotion: string, deflicker: boolean, videoDuration: string, onProgress: (message: string) => void): Promise<string> => {
     try {
         const finalPrompt = createVideoFinalPrompt(prompt, cinematicMotion, deflicker, videoDuration);
-        
+
         onProgress("Initiating video generation...");
         const operation = await ai.models.generateVideos({
             model: IMAGE_MODEL,
@@ -218,7 +235,7 @@ export const generateVideo = async (prompt: string, image: InputImage, cinematic
                 numberOfVideos: 1,
             }
         });
-        
+
         return await pollForVideoResult(operation, onProgress);
 
     } catch (error) {
